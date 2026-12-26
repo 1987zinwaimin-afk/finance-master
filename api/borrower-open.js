@@ -6,7 +6,7 @@ module.exports = async function handler(req, res) {
     const admin = getAdmin();
     const token = String(req.body?.token || '');
     const sessionId = String(req.body?.sessionId || '');
-    if (token.length < 24 || token.length > 512 || !/^[a-zA-Z0-9-]{12,100}$/.test(sessionId)) {
+    if (!/^[a-zA-Z0-9_-]{24,512}$/.test(token) || !/^[a-zA-Z0-9-]{12,100}$/.test(sessionId)) {
       return res.status(400).json({ error: 'Invalid borrower link event.' });
     }
     const db = admin.firestore();

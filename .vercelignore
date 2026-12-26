@@ -1,0 +1,6 @@
+README*.md
+*.patch
+firestore.rules
+firebase.json
+google-sheets-backup
+.github

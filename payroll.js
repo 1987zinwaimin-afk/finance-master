@@ -189,7 +189,8 @@
   `;
   document.head.appendChild(payrollTabStyle);
   const DEFAULT_PEOPLE = ['Zin Wai Min','Khom','Zin Min Thu'];
-  let selectedMonth = new Date().toISOString().slice(0,7);
+  const localMonth = new Date();
+  let selectedMonth = localMonth.getFullYear()+'-'+String(localMonth.getMonth()+1).padStart(2,'0');
   let selectedEmployeeId = 'pay-0';
   const esc = value => String(value == null ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const currentCurrency = rec => rec.currency || state.currency || 'THB';
@@ -287,7 +288,8 @@
     const status=document.getElementById('payrollShareStatus');try{const list=await window.fmPayrollShare.list();if(!list.length){status.textContent='Share Link မရှိသေးပါ။';return;}const active=list.filter(x=>x.active);const lines=active.map((x,i)=>(i+1)+'. '+x.employeeName+' · '+x.month+' · '+new URL('payroll-employee.html?token='+x.id,location.origin).href);const choice=prompt('Active Employee Share Links\n'+lines.join('\n')+'\n\nပိတ်လိုသော Link နံပါတ်ကို ရိုက်ပါ။ မပိတ်လိုပါက Cancel နှိပ်ပါ။');if(choice===null)return;const n=Number(choice);if(!Number.isInteger(n)||n<1||n>active.length)throw new Error('နံပါတ်မမှန်ပါ။');if(!confirm(active[n-1].employeeName+' ၏ Share Link ကို ပိတ်မလား။'))return;await window.fmPayrollShare.revoke(active[n-1].id);status.textContent='Share Link ပိတ်ပြီးပါပြီ။';}catch(e){status.textContent='Link စီမံခန့်ခွဲမှု မအောင်မြင်ပါ: '+(e.message||e);}
   };
     window.selectPayrollEmployee=function(id){if(!monthRecord(selectedMonth).employees.some(e=>e.id===id))return;selectedEmployeeId=id;render();};
-  window.showPayrollStatusMenu=function(id,day,trigger){
+  window.showPayrollStatusMenu=function(trigger){
+    const id=trigger.dataset.employee, day=trigger.dataset.day;
     const current=monthRecord(selectedMonth).employees.find(e=>e.id===id)?.attendance?.[day]||'unmarked';
     const backdrop=document.createElement('div');backdrop.className='payroll-status-backdrop';
     const menu=document.createElement('div');menu.className='payroll-status-menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-modal','true');
