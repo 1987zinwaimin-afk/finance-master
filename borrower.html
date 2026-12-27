@@ -20,265 +20,77 @@
 </script>
 <title>Borrower Account · Finance Master</title>
 <style id="fm-borrower-ui">
-:root{--bg:#f3f5f9;--card:#fff;--ink:#14213a;--muted:#64718a;--line:#e3e8f0;--navy:#13294b;--navy2:#1f3f6b;--gold:#c99b3f;--gold-soft:#fbf1da;--green:#0f7a5a;--green-soft:#e4f5ee;--red:#b42318;--red-soft:#fdecea;--radius:16px;--shadow:0 1px 2px #13294b0f,0 6px 18px #13294b0d}
-*{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Myanmar","Noto Sans Thai",sans-serif;line-height:1.65;-webkit-text-size-adjust:100%}
-body{overflow-x:hidden}
-[hidden]{display:none!important}
-.wrap{max-width:640px;margin:0 auto;padding:12px 14px calc(96px + env(safe-area-inset-bottom))}
-h1,h2,h3,h4{margin:0;line-height:1.45}
-h2{font-size:19px}h3{font-size:16px}h4{font-size:13px}
-p{margin:4px 0}
-small{font-size:11.5px}
-.muted{color:var(--muted);font-size:13px}
-a{color:var(--navy2)}
-footer{margin:18px 0 0;text-align:center;font-size:11px;color:var(--muted)}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
-.brand .logo{width:40px;height:40px;border-radius:12px}
-.brand-title{flex:1;min-width:0}
-.brand-title b{display:block;font-size:16px}
-.brand-title small{display:block;color:var(--muted);font-size:10px}
-.language-wrap span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-select,input,textarea{width:100%;min-height:46px;padding:10px 12px;border:1px solid #cfd7e4;border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:16px}
-.language-wrap select{width:auto;min-height:38px;padding:6px 10px;font-size:13px}
-label{display:block;font-size:12px;font-weight:700;color:#3b4a66;margin-bottom:5px}
-button,.btn{font:inherit;cursor:pointer}
-.btn,.primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 16px;border:1px solid var(--navy);border-radius:12px;background:var(--navy);color:#fff;font-weight:800;font-size:14px}
-.btn.secondary{background:#fff;color:var(--navy);border-color:#cfd7e4}
-button:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:3px solid #c99b3f88;outline-offset:2px}
-.status{margin:0 0 10px;padding:9px 12px;border-radius:12px;background:#fff;border:1px solid var(--line);font-size:12px;color:var(--muted)}
-.status:empty,.status.success{display:none}
-.error,.bank-transfer-error{padding:10px 12px;border-radius:12px;background:var(--red-soft);color:var(--red);font-size:13px}
-.status.error{background:var(--red-soft);color:var(--red);border-color:#f5c6c0;font-size:13px}
-.success{padding:10px 12px;border-radius:12px;background:var(--green-soft);color:var(--green);font-size:13px}
-.empty,.ledger-empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
-.field{margin-bottom:10px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tag{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:800}
-.tag.out{background:var(--gold-soft);color:#80580c}
-
-/* Home */
-#app .share-page[data-share-page="summary"].fm-customer-home{background:none;border:0;box-shadow:none;padding:0}
-.fm-brand-row{display:none}
-.fm-profile-row{display:flex;align-items:center;gap:12px;margin:0 0 14px}
-.fm-profile-avatar{flex:0 0 46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--navy);color:#f0d38e;font-weight:900;font-size:18px}
-.fm-profile-copy small{color:var(--muted)}
-.fm-profile-copy h2{line-height:1.3}
-.fm-profile-copy p{display:none}
-.customer-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin:18px 2px 8px}
-.customer-section-heading small,.customer-section-heading p,.readonly-pill{display:none}
-.loan-count-pill{font-size:12px;color:var(--muted);font-weight:700}
-.currency-ledger-stack{display:grid;gap:12px}
-.currency-ledger-card{overflow:hidden;border-radius:20px;background:linear-gradient(140deg,var(--navy),var(--navy2));color:#fff;box-shadow:0 10px 24px #13294b33}
-.currency-ledger-card>header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 0;font-size:12px;color:#c9d5ea}
-.currency-ledger-card header div{display:flex;gap:6px;align-items:center}
-.currency-ledger-card header h3{font-size:13px;color:#f0d38e}
-.currency-ledger-total{padding:2px 16px 14px}
-.currency-ledger-total small{display:block;color:#c9d5ea}
-.currency-ledger-total strong{display:block;font-size:30px;line-height:1.35;overflow-wrap:anywhere}
-.currency-ledger-rows{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:#ffffff1f}
-.currency-ledger-rows>div{padding:9px 16px;background:#17325a}
-.currency-ledger-rows span{display:block;font-size:11px;color:#b9c8e0}
-.currency-ledger-rows b{display:block;font-size:13.5px;overflow-wrap:anywhere}
-.customer-loan-list{display:grid;gap:12px}
-.loan-ledger-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
-.loan-ledger-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:15px 16px 0}
-.loan-ledger-heading small{color:var(--muted)}
-.ledger-status{flex:0 0 auto;padding:3px 10px;border-radius:99px;background:var(--green-soft);color:var(--green);font-size:11px;font-weight:800}
-.ledger-status.paused{background:var(--gold-soft);color:#80580c}
-.loan-ledger-total{padding:8px 16px 0}
-.loan-ledger-total small{color:var(--muted)}
-.loan-ledger-total strong{display:block;font-size:26px;line-height:1.35;overflow-wrap:anywhere}
-.loan-ledger-total p{font-size:12px;color:var(--muted)}
-.loan-repay-action{padding:12px 16px}
-.customer-repay-button{width:100%;min-height:48px;border:0;border-radius:13px;background:linear-gradient(135deg,#f4dc9d,#d6ab52);color:#2a1f05;font-weight:900;font-size:15px}
-.loan-repay-action small{display:block;margin-top:6px;text-align:center;color:var(--muted);font-size:11px}
-.ledger-details,.borrower-notice-fold{margin:0;border-top:1px solid var(--line)}
-.ledger-details>summary,.borrower-notice-fold>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:46px;padding:10px 16px;list-style:none;cursor:pointer;font-size:13px;font-weight:700}
-summary::-webkit-details-marker{display:none}
-.ledger-details>summary::after,.borrower-notice-fold>summary::after{content:"⌄";color:var(--muted);font-size:16px}
-details[open]>summary::after{transform:rotate(180deg)}
-.ledger-details>summary span{display:none}
-.borrower-notice-fold{background:#fffaf0}
-.borrower-notice-fold>summary b{margin-left:auto;font-size:11px;color:#80580c}
-.borrower-notice-fold-body,.ledger-details-content,.loan-ledger-section.in-details{padding:0 16px 14px}
-.ledger-details-content h4{margin:14px 0 6px}
-.ledger-note,.ledger-owner-alert,.notice{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--gold-soft);color:#6b4a0b;font-size:13px;overflow-wrap:anywhere}
-.loan-ledger-section>h4{display:none}
-.ledger-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #eef1f6}
-.ledger-row:last-child{border-bottom:0}
-.ledger-row-copy b{display:block;font-size:13px}
-.ledger-row-copy small{display:block;color:var(--muted);font-size:11px}
-.ledger-row>strong{font-size:13px;text-align:right;white-space:nowrap}
-.ledger-history-row{display:flex;justify-content:space-between;gap:10px;margin-bottom:8px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--green);border-radius:12px;background:#fbfcfe}
-.ledger-history-row.is-due{border-left-color:var(--gold)}
-.ledger-history-date,.ledger-history-amount{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
-.ledger-history-amount{text-align:right;align-items:flex-end}
-.ledger-history-date b,.ledger-history-amount b{font-size:13px}
-.ledger-history-row small{color:var(--muted);font-size:11px}
-.ledger-amount-paid,.ledger-history-row small.ledger-paid{color:var(--green)}
-.ledger-amount-due,.ledger-history-row small.ledger-due{color:#9a6700}
-.customer-security-note{display:flex;gap:10px;margin-top:14px;padding:0 4px;color:var(--muted);font-size:11.5px}
-.customer-security-note b{display:none}
-#borrowerRequestStatus:not(:empty){margin-bottom:6px}
-#borrowerRequestStatus>h3{font-size:13px;color:var(--muted);margin:0 2px 6px}
-.request-status-card{margin-bottom:8px;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:14px;background:#fff;font-size:12.5px;color:#3b4a66}
-.request-status-card.approved{border-left-color:var(--green)}
-.request-status-card.rejected{border-left-color:var(--red)}
-.request-status-title{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;font-weight:800;color:var(--ink);font-size:14px}
-.owner-public-panel{margin-top:14px}
-.owner-public-panel h2{font-size:15px}
-.owner-detail-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
-.owner-detail-row a{font-weight:800;min-height:28px}
-.owner-detail-row p{margin:0;text-align:right}
-
-/* History */
-.customer-page-heading{margin:0 2px 12px}
-.customer-page-heading small{display:none}
-.customer-page-heading p{color:var(--muted);font-size:12.5px}
-.customer-history-table-head{display:none}
-.customer-history-account-list{display:grid;gap:10px}
-.customer-history-account{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.customer-history-account-row{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;padding:14px 16px;list-style:none;cursor:pointer}
-.customer-history-account-name{grid-column:1/-1;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.customer-history-account-name em{font-style:normal;font-size:11px;color:var(--muted)}
-.customer-history-account-balance>span,.customer-history-account-paid>span{font-size:11px;color:var(--muted)}
-.customer-history-account-details{padding:4px 16px 14px;border-top:1px solid var(--line)}
-.customer-history-account-details h4{margin:12px 0 4px}
-.customer-empty-history{text-align:center;color:var(--muted)}
-
-/* Account */
-.share-page[data-share-page="settings"]>h2{margin:0 2px}
-.share-page[data-share-page="settings"]>p{margin:0 2px 12px}
-#app .share-page[data-share-page="settings"]{background:none;border:0;box-shadow:none;padding:0}
-#app .share-page[data-share-page="settings"] article.panel h3{margin-bottom:6px}
-#app .share-page[data-share-page="settings"] article.panel p{font-size:13px}
-
-#borrowerMyAccountDetails div[style*="repeat(3"]{grid-template-columns:1fr!important}
-
-/* Bottom navigation */
-.share-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:900;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:640px;margin:0 auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 18px #13294b12}
-.share-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:52px;border:0;border-radius:12px;background:transparent;color:var(--muted)}
-.share-bottom-nav button span{font-size:20px;line-height:1.1}
-.share-bottom-nav button small{font-size:11px;font-weight:700}
-.share-bottom-nav button.active{background:var(--navy);color:#fff}
-
-/* Chat */
-body.chat-mode{overflow:hidden}
-body.chat-mode .share-bottom-nav{display:none}
-#app .share-page[data-share-page="chat"]{position:fixed;inset:0;z-index:950;flex-direction:column;max-width:640px;margin:0 auto;padding:0;border:0;border-radius:0;background:var(--bg)}
-.borrower-chat-header{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:var(--navy);color:#fff}
-.borrower-chat-back{width:42px;height:42px;border:0;border-radius:50%;background:#ffffff1f;color:#fff;font-size:24px;line-height:1}
-.borrower-chat-avatar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#f0d38e;color:var(--navy);font-weight:900}
-.borrower-chat-heading b{display:block;font-size:14px}
-.borrower-chat-heading small{display:block;color:#c9d5ea}
-.chat-messages{flex:1;min-height:0;overflow-y:auto;padding:12px;overscroll-behavior:contain}
-.chat-line{display:flex;margin-bottom:8px}
-.chat-line.mine{justify-content:flex-end}
-.chat-bubble{max-width:82%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:#fff;border:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
-.chat-line.mine .chat-bubble{border-radius:16px 16px 4px 16px;background:var(--gold-soft);border-color:#ecdcb0}
-.chat-bubble small{display:block;color:var(--muted);font-size:10.5px}
-.chat-bubble p{margin:2px 0}
-.chat-image{display:block;max-width:100%;max-height:240px;border-radius:10px;margin-top:4px}
-.chat-message-actions{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
-.chat-message-actions button{min-height:32px;padding:3px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--navy);font-size:11px}
-.chat-message-actions button.danger{color:var(--red)}
-.chat-system-notice{margin:8px auto;text-align:center;font-size:12px;color:var(--muted)}
-.borrower-chat-composer{margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
-.chat-result:empty{display:none}
-.borrower-chat-compose-row{display:flex;gap:8px;align-items:flex-end}
-.borrower-chat-compose-row textarea{flex:1;max-height:110px;resize:none;border-radius:22px}
-.borrower-photo-button,.borrower-send-button{flex:0 0 46px;height:46px;margin:0;display:grid;place-items:center;border:0;border-radius:50%;background:#eef2f8;color:var(--navy);font-size:19px;cursor:pointer}
-.borrower-send-button{background:var(--navy);color:#fff}
-.chat-photo-viewer{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:16px;background:#000e}
-.chat-photo-viewer img{max-width:100%;max-height:100%;object-fit:contain}
-.chat-photo-close{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;font-size:22px}
-
-/* Pay request page stays hidden: its form drives the Home pay popup */
-#app .share-page[data-share-page="request"]{display:none!important}
-
-/* Popups */
-.quick-repay-overlay,.bank-qr-modal{position:fixed;inset:0;z-index:100000;display:flex;align-items:flex-end;justify-content:center;background:#0c192e99}
-.quick-repay-card,.bank-qr-modal-card{position:relative;z-index:1;width:100%;max-width:480px;max-height:94vh;max-height:94dvh;overflow-y:auto;padding:18px 16px calc(16px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fff;color:var(--ink)}
-.quick-repay-card header,.bank-qr-modal-header{display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
-.quick-repay-card header small{color:var(--gold);font-weight:800}
-.quick-repay-card header p,.bank-qr-modal-header p{color:var(--muted);font-size:12px}
-.quick-repay-close,.bank-qr-modal-close{flex:0 0 40px;height:40px;border:0;border-radius:50%;background:#eef2f8;color:var(--navy);font-size:22px}
-.quick-repay-card label{margin-top:10px}
-.quick-repay-actions,.bank-qr-modal-actions{display:flex;gap:8px;margin-top:14px}
-.quick-repay-actions button,.bank-qr-modal-actions .btn{flex:1;min-height:48px;border-radius:12px;font-weight:800}
-.quick-repay-cancel{border:1px solid #cfd7e4;background:#fff;color:var(--navy)}
-.quick-repay-next{border:0;background:var(--navy);color:#fff}
-.quick-repay-hint{margin-top:8px;text-align:center;color:var(--muted);font-size:11px}
-.bank-qr-modal-backdrop{position:absolute;inset:0}
-.bank-transfer-details{display:grid;grid-template-columns:repeat(3,1fr);padding:10px 2px;border-radius:12px;background:var(--gold-soft);overflow-wrap:anywhere}
-.bank-label{display:block;font-size:10px;color:var(--muted)}
-.bank-transfer-details b{font-size:12px}
-.bank-transfer-qr{display:block;width:auto;max-width:min(68vw,260px);max-height:30vh;margin:10px auto;object-fit:contain}
-#continueToReceipt{width:100%}
-.bank-receipt-source-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
-.bank-receipt-source-actions .btn{font-size:12px}
-.bank-receipt-source-hint{color:var(--muted);font-size:11px}
-#bankReceiptPreview img{max-width:100%;max-height:110px;border-radius:10px}
-
-#borrowerEntryNotice{position:fixed;inset:0;z-index:200000;display:flex;align-items:center;justify-content:center;padding:18px;background:#0c192ecc}
-#borrowerEntryNotice .notice-card{display:flex;flex-direction:column;width:100%;max-width:420px;max-height:86vh;max-height:86dvh;padding:22px 18px;border-radius:22px;background:#fff;text-align:center}
-#borrowerEntryNotice .notice-mark{font-size:32px}
-#borrowerEntryNotice .notice-copy{flex:1;min-height:0;overflow-y:auto;margin:12px 0;text-align:left;font-size:13.5px;overflow-wrap:anywhere}
-#borrowerEntryNotice .notice-ack{min-height:48px;border:0;border-radius:13px;background:var(--navy);color:#fff;font-weight:900}
-
-#loanFullscreenViewer{display:none}
-#loanFullscreenViewer.open{display:block;position:fixed;inset:0;z-index:5000;overflow:auto;padding:14px;background:var(--bg)}
-@media(min-width:700px){.quick-repay-overlay,.bank-qr-modal{align-items:center}.quick-repay-card,.bank-qr-modal-card{border-radius:22px}}
-
-/* === Passbook theme === */
-:root{--bg:#eef4f1;--card:#fff;--ink:#10231f;--muted:#566b65;--line:#d5e3dd;--navy:#0d3b36;--navy2:#14544a;--gold:#e89b16;--gold-soft:#fdf0d2;--green:#127a55;--radius:14px;--shadow:none}
-html,body{font-family:"Noto Sans Myanmar","Noto Sans Thai",system-ui,sans-serif}
-.wrap{padding-left:16px;padding-right:16px}
-.brand-logo-img{border-radius:10px}
-.fm-profile-avatar{border-radius:12px;background:var(--gold);color:var(--ink)}
-.fm-customer-home{display:flex;flex-direction:column}
-.fm-customer-home>.customer-loan-list{order:1}
-.fm-customer-home>.currency-ledger-stack,.fm-customer-home>.customer-section-heading~.currency-ledger-stack{order:3}
-.currency-ledger-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
-.currency-ledger-card>header,.currency-ledger-total small{color:var(--muted)}
-.currency-ledger-card header h3{color:var(--navy)}
-.currency-ledger-total strong{font-size:24px}
-.currency-ledger-rows{background:none;border-top:1px dashed var(--line);display:block;padding:4px 16px}
-.currency-ledger-rows>div{background:none;padding:8px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
-.currency-ledger-rows>div:last-child{border:0}
-.currency-ledger-rows span{color:var(--muted);font-size:13px}
-/* the loan is the passbook cover */
-.loan-ledger-card{background:var(--navy);color:#fff;border:0;border-radius:6px 22px 22px 6px;border-left:8px solid var(--gold)}
-.loan-ledger-card :is(h3,h4,b,strong){color:#fff}
-.loan-ledger-card :is(small,p,.muted,span){color:#cfe3dc}
-.loan-ledger-total strong{font-size:36px;font-variant-numeric:tabular-nums}
-.loan-ledger-card details,.loan-ledger-card .ledger-details-content{background:var(--card);color:var(--ink)}
-.loan-ledger-card details :is(h3,h4,b,strong,summary){color:var(--ink)}
-.loan-ledger-card details :is(small,p,.muted,span){color:var(--muted)}
-.customer-repay-button{background:var(--gold);color:#1d1400;min-height:56px;font-size:17px;font-weight:700;border-radius:999px;box-shadow:none}
-.customer-repay-button span{color:inherit}
-.btn{border-radius:999px;min-height:48px}
-input,select,textarea{min-height:50px;font-size:16px;border-radius:12px}
-.panel,.customer-history-account-row,.quick-repay-card{box-shadow:none;border-radius:var(--radius)}
-.quick-repay-next{background:var(--gold);color:#1d1400}
-.share-bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:612px;margin:auto;border:1px solid var(--line);border-radius:999px;padding:6px;transform:none;width:auto}
-.share-bottom-nav button{border-radius:999px;min-height:52px}
-.share-bottom-nav button.active{background:var(--navy);color:#fff}
-.borrower-chat-header{background:var(--navy)}
-.chat-bubble{border-radius:18px}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.share-page:has(>.customer-loan-list),*:has(>.currency-ledger-stack){display:flex;flex-direction:column}
-*:has(>.currency-ledger-stack)>.currency-ledger-stack,*:has(>.currency-ledger-stack)>:has(+.currency-ledger-stack){order:2}
-.loan-ledger-card .readonly-pill,.loan-ledger-card [class*=pill]{background:var(--gold-soft)}
-.loan-ledger-card [class*=pill],.loan-ledger-card [class*=pill] *{color:#5c3b00}
-.fm-customer-home:not([hidden]){display:flex!important;flex-direction:column}
-.fm-customer-home>.fm-customer-welcome{order:-2}.fm-customer-home>#borrowerRequestStatus,.fm-customer-home>.borrower-request-status{order:-1}
-.fm-customer-home>.customer-section-heading:not(.loan-section-heading),.fm-customer-home>.currency-ledger-stack{order:2}
-.fm-customer-home>.customer-security-note{order:3}
-.loan-ledger-card .ledger-status{background:var(--gold-soft);color:#5c3b00}
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Inter:wght@400;600;700;800&display=swap');
+:root{--bg:#f4f4f8;--card:#fff;--ink:#17172b;--muted:#66667d;--line:#e8e8f0;--a:#4b3fe0;--a2:#eeecff;--green:#0e8a5f;--red:#c4302b}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.7 Inter,"Noto Sans Myanmar","Noto Sans Thai",system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:600px;margin:auto;padding:14px 16px calc(100px + env(safe-area-inset-bottom))}
+h1,h2,h3,h4,p{margin:0;line-height:1.55}
+.muted,small{color:var(--muted);font-size:12.5px}
+.brand,.fm-brand-row,header.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 0 12px}
+.brand>div:first-child,.fm-brand-row>div{display:flex;align-items:center;gap:10px}
+.logo,.brand-logo-img,.fm-brand-mark{width:40px;height:40px;border-radius:12px;object-fit:cover}
+.brand-title{font-weight:800;font-size:17px}
+.language-wrap select{width:auto;min-height:38px;border-radius:99px;padding:0 12px}
+.status{font-size:13px;margin-bottom:10px;padding:10px 14px;border-radius:12px;background:var(--card)}.status.success{display:none}.status.error,.error,.bank-transfer-error{color:var(--red);background:#fdeceb;padding:12px;border-radius:12px}
+.success{color:var(--green)}
+.share-page h2{font-size:18px;margin-bottom:8px}
+.fm-customer-home:not([hidden]){display:flex!important;flex-direction:column;gap:12px}
+.fm-customer-welcome{order:-2}.fm-profile-row{display:flex;align-items:center;gap:12px}
+.fm-profile-avatar{width:44px;height:44px;border-radius:50%;background:var(--a2);color:var(--a);display:grid;place-items:center;font-weight:800;flex:none}
+.fm-profile-copy h1,.fm-profile-copy h2{font-size:19px;margin:0}.fm-profile-copy p,.fm-live-pill{display:none}
+#borrowerRequestStatus{order:-1}.customer-section-heading{display:flex;justify-content:space-between;align-items:center}
+.customer-section-heading h2,.customer-section-heading h3{font-size:15px;margin:0}.customer-section-heading p,.customer-section-heading>div>small,.readonly-pill{display:none}
+.fm-customer-home>.customer-section-heading:not(.loan-section-heading),.currency-ledger-stack{order:2}.customer-security-note{order:3;text-align:center;font-size:12px;color:var(--muted)}
+.customer-loan-list,.currency-ledger-stack{display:grid;gap:12px}
+.loan-ledger-card,.currency-ledger-card,.panel:not(.share-page),.customer-history-account-row,article{background:var(--card);border-radius:20px;overflow:hidden}
+article{padding:0;margin-bottom:10px}
+.loan-ledger-heading,.currency-ledger-card>header{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:16px 18px 0}
+.ledger-status,.loan-count-pill,.tag{font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--a2);color:var(--a)}
+.loan-ledger-total,.currency-ledger-total{padding:6px 18px 0}.loan-ledger-total small,.currency-ledger-total small{display:block}
+.loan-ledger-total strong{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.currency-ledger-total strong{display:block;font-size:24px;font-weight:800;padding-bottom:10px}
+.currency-ledger-rows{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 18px 16px;border-top:1px solid var(--line)}
+.currency-ledger-rows span{display:block;font-size:12px;color:var(--muted)}.currency-ledger-rows b{display:block;font-size:14px;overflow-wrap:anywhere}
+.loan-repay-action{padding:14px 18px 16px;text-align:center}
+button,.btn,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:8px 14px}
+.btn,.customer-repay-button,.quick-repay-next,.notice-ack,.borrower-send-button{background:var(--a);color:#fff;border:0;font-weight:700}
+.btn,.customer-repay-button{width:100%;min-height:52px;border-radius:14px}.btn.secondary{background:var(--a2);color:var(--a)}
+.customer-repay-button span{color:#fff}
+input,select,textarea{width:100%;min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px;font-size:16px}
+label{display:block;font-weight:600;font-size:13px;margin:10px 0 4px}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:13px 18px;font-weight:600;font-size:13.5px}
+.ledger-details-content,details>div{padding:0 18px 14px}
+.ledger-row,.ledger-history-row,.owner-detail-row,.row,.request-status-title,.ledger-paid,.loan-section-total{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ledger-note,.ledger-owner-alert,.notice{background:var(--a2);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}
+.share-page[data-share-page="history"],.share-page[data-share-page="settings"],.share-page[data-share-page="request"],.owner-public-panel{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px}
+.customer-history-account-row{display:block;width:100%;border:1px solid var(--line);text-align:left;margin-top:10px;padding:14px}
+.customer-history-account-details,.customer-history-account-name{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.request-status-card{padding:14px 16px}img{max-width:100%}
+.share-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;max-width:600px;margin:auto;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.share-bottom-nav button{flex:1;border:0;background:none;color:var(--muted);display:grid;justify-items:center;line-height:1.3;font-size:18px}
+.share-bottom-nav button.active{color:var(--a);background:var(--a2)}.share-bottom-nav small{color:inherit;font-weight:600}
+.quick-repay-overlay,.bank-qr-modal,.borrower-notice-overlay,#borrowerEntryNotice:not([hidden]),.send-notice{position:fixed;inset:0;z-index:1000;background:#17172b99;display:flex;align-items:flex-end;justify-content:center;overflow:auto}
+.quick-repay-card,.bank-qr-modal-card,.notice-card{position:relative;background:var(--card);width:100%;max-width:600px;max-height:92dvh;overflow:auto;border-radius:24px 24px 0 0;padding:20px}
+.bank-qr-modal-backdrop{position:absolute;inset:0}.bank-qr-modal-header,.quick-repay-card header{display:flex;justify-content:space-between;gap:10px}
+.quick-repay-actions,.bank-qr-modal-actions,.bank-receipt-source-actions{display:flex;gap:10px;margin-top:14px}.quick-repay-actions button,.bank-receipt-source-actions button{flex:1}
+.bank-transfer-qr{display:block;width:min(100%,280px);margin:12px auto}
+body.chat-mode{overflow:hidden}body.chat-mode .share-bottom-nav{display:none}
+.borrower-chat-fullscreen{position:fixed;inset:0;z-index:60;flex-direction:column;background:var(--bg);max-width:600px;margin:auto}
+.borrower-chat-header{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--line)}
+.borrower-chat-avatar{width:38px;height:38px;border-radius:50%;background:var(--a2);color:var(--a);display:grid;place-items:center;font-weight:800}
+.chat-messages{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.chat-bubble{max-width:82%;align-self:flex-start;background:var(--card);padding:9px 13px;border-radius:16px;overflow-wrap:anywhere}
+.chat-bubble.mine,.chat-bubble.borrower{align-self:flex-end;background:var(--a2)}.chat-bubble img{border-radius:10px;display:block}
+.borrower-chat-composer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--card)}.borrower-chat-compose-row{display:flex;gap:8px;align-items:center}.borrower-photo-button{margin:0;font-size:24px;padding:0 8px}.borrower-photo-button input{display:none}
+footer{font-size:11.5px;color:var(--muted);text-align:center;padding:16px}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#loanFullscreenViewer{display:none}#loanFullscreenViewer.open{display:block;position:fixed;inset:0;z-index:5000;overflow:auto;padding:14px;background:var(--bg)}
+.chat-photo-viewer{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:#000e}.chat-photo-viewer img{max-height:100%}.chat-photo-close{position:absolute;top:12px;right:12px}
+#borrowerEntryNotice:not([hidden]){z-index:200000;align-items:center;padding:18px}#borrowerEntryNotice .notice-card{border-radius:20px;max-width:420px}.notice-ack{width:100%}
+header .brand-title{display:block}.brand small,.brand-title+*{display:block}.fm-brand-row,.customer-history-table-head{display:none!important}.language-wrap label{display:none}
+.borrower-chat-heading>*{display:block}
 </style>
 </head>
 <body><main class="wrap">
