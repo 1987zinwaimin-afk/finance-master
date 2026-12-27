@@ -232,6 +232,53 @@ body.chat-mode .share-bottom-nav{display:none}
 #loanFullscreenViewer{display:none}
 #loanFullscreenViewer.open{display:block;position:fixed;inset:0;z-index:5000;overflow:auto;padding:14px;background:var(--bg)}
 @media(min-width:700px){.quick-repay-overlay,.bank-qr-modal{align-items:center}.quick-repay-card,.bank-qr-modal-card{border-radius:22px}}
+
+/* === Passbook theme === */
+:root{--bg:#eef4f1;--card:#fff;--ink:#10231f;--muted:#566b65;--line:#d5e3dd;--navy:#0d3b36;--navy2:#14544a;--gold:#e89b16;--gold-soft:#fdf0d2;--green:#127a55;--radius:14px;--shadow:none}
+html,body{font-family:"Noto Sans Myanmar","Noto Sans Thai",system-ui,sans-serif}
+.wrap{padding-left:16px;padding-right:16px}
+.brand-logo-img{border-radius:10px}
+.fm-profile-avatar{border-radius:12px;background:var(--gold);color:var(--ink)}
+.fm-customer-home{display:flex;flex-direction:column}
+.fm-customer-home>.customer-loan-list{order:1}
+.fm-customer-home>.currency-ledger-stack,.fm-customer-home>.customer-section-heading~.currency-ledger-stack{order:3}
+.currency-ledger-card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:none}
+.currency-ledger-card>header,.currency-ledger-total small{color:var(--muted)}
+.currency-ledger-card header h3{color:var(--navy)}
+.currency-ledger-total strong{font-size:24px}
+.currency-ledger-rows{background:none;border-top:1px dashed var(--line);display:block;padding:4px 16px}
+.currency-ledger-rows>div{background:none;padding:8px 0;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
+.currency-ledger-rows>div:last-child{border:0}
+.currency-ledger-rows span{color:var(--muted);font-size:13px}
+/* the loan is the passbook cover */
+.loan-ledger-card{background:var(--navy);color:#fff;border:0;border-radius:6px 22px 22px 6px;border-left:8px solid var(--gold)}
+.loan-ledger-card :is(h3,h4,b,strong){color:#fff}
+.loan-ledger-card :is(small,p,.muted,span){color:#cfe3dc}
+.loan-ledger-total strong{font-size:36px;font-variant-numeric:tabular-nums}
+.loan-ledger-card details,.loan-ledger-card .ledger-details-content{background:var(--card);color:var(--ink)}
+.loan-ledger-card details :is(h3,h4,b,strong,summary){color:var(--ink)}
+.loan-ledger-card details :is(small,p,.muted,span){color:var(--muted)}
+.customer-repay-button{background:var(--gold);color:#1d1400;min-height:56px;font-size:17px;font-weight:700;border-radius:999px;box-shadow:none}
+.customer-repay-button span{color:inherit}
+.btn{border-radius:999px;min-height:48px}
+input,select,textarea{min-height:50px;font-size:16px;border-radius:12px}
+.panel,.customer-history-account-row,.quick-repay-card{box-shadow:none;border-radius:var(--radius)}
+.quick-repay-next{background:var(--gold);color:#1d1400}
+.share-bottom-nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:612px;margin:auto;border:1px solid var(--line);border-radius:999px;padding:6px;transform:none;width:auto}
+.share-bottom-nav button{border-radius:999px;min-height:52px}
+.share-bottom-nav button.active{background:var(--navy);color:#fff}
+.borrower-chat-header{background:var(--navy)}
+.chat-bubble{border-radius:18px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.share-page:has(>.customer-loan-list),*:has(>.currency-ledger-stack){display:flex;flex-direction:column}
+*:has(>.currency-ledger-stack)>.currency-ledger-stack,*:has(>.currency-ledger-stack)>:has(+.currency-ledger-stack){order:2}
+.loan-ledger-card .readonly-pill,.loan-ledger-card [class*=pill]{background:var(--gold-soft)}
+.loan-ledger-card [class*=pill],.loan-ledger-card [class*=pill] *{color:#5c3b00}
+.fm-customer-home:not([hidden]){display:flex!important;flex-direction:column}
+.fm-customer-home>.fm-customer-welcome{order:-2}.fm-customer-home>#borrowerRequestStatus,.fm-customer-home>.borrower-request-status{order:-1}
+.fm-customer-home>.customer-section-heading:not(.loan-section-heading),.fm-customer-home>.currency-ledger-stack{order:2}
+.fm-customer-home>.customer-security-note{order:3}
+.loan-ledger-card .ledger-status{background:var(--gold-soft);color:#5c3b00}
 </style>
 </head>
 <body><main class="wrap">
