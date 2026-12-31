@@ -2044,7 +2044,7 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)state={...state,.
 if(!Array.isArray(state.expenseGroups))state.expenseGroups=['အိမ်အသုံးစရိတ်','စားသောက်စရိတ်','သွားလာစရိတ်'];
 if(!state.expenseGroupItems||typeof state.expenseGroupItems!=='object'||Array.isArray(state.expenseGroupItems))state.expenseGroupItems={};
 let current='Dashboard';
-function save(){localStorage.setItem(KEY,JSON.stringify(state));const el=document.getElementById('saveStatus');if(el)el.textContent='● Saved on this device';if(window.fmScheduleSync)window.fmScheduleSync(state);if(window.fmScheduleSheetsBackup)window.fmScheduleSheetsBackup();if(window.fmBorrowerCloud?.scheduleSnapshotSync)window.fmBorrowerCloud.scheduleSnapshotSync()}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));const el=document.getElementById('saveStatus');if(el)el.textContent='● Saved on this device';if(window.fmScheduleSync)window.fmScheduleSync(state);if(window.fmPayrollShare?.schedule)window.fmPayrollShare.schedule();if(window.fmScheduleSheetsBackup)window.fmScheduleSheetsBackup();if(window.fmBorrowerCloud?.scheduleSnapshotSync)window.fmBorrowerCloud.scheduleSnapshotSync()}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000)}
 function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function go(p){current=p;const more=document.getElementById('mobileMorePanel');if(more)more.classList.remove('open');render();if(window.scrollTo)window.scrollTo({top:0,behavior:'auto'});}
@@ -2955,8 +2955,8 @@ window.fmApp={render:()=>render(),getState:()=>state,replaceState:(next)=>{state
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc as firestoreDeleteDoc, onSnapshot, serverTimestamp, collection, query, where, addDoc, updateDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { getAuth, createUserWithEmailAndPassword, sendEmailVerification, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc as firestoreDeleteDoc, onSnapshot, serverTimestamp, collection, query, where, addDoc, updateDoc, getDocs, deleteField } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-messaging.js";
 const firebaseConfig = {
   apiKey: "AIzaSyDCNyu8OFTZ2gAxq5lCbpTDd_bUTyO8Rr0",
@@ -2983,6 +2983,8 @@ if (fmPushButton) {
   fmPushButton.disabled = true;
   try {
    if (!currentUser || !isOwnerUser(currentUser)) throw new Error('Sign in with the Owner Gmail first.');
+   await currentUser.reload();
+   if (!currentUser.emailVerified) { await sendEmailVerification(currentUser); throw new Error('A verification email was sent to ' + currentUser.email + '. Open the link in that email, then tap this button again.'); }
    if (!('Notification' in window) || !('serviceWorker' in navigator)) throw new Error('This browser does not support web push notifications.');
    const permission = await Notification.requestPermission();
    if (permission !== 'granted') throw new Error('Notification permission was not granted. Allow notifications for this site in Android settings.');
@@ -2992,7 +2994,7 @@ if (fmPushButton) {
    fmMessagingInstance = fmMessagingInstance || getMessaging(app);
    const fcmToken = await getToken(fmMessagingInstance, { vapidKey: FM_VAPID_PUBLIC_KEY, serviceWorkerRegistration: registration });
    if (!fcmToken) throw new Error('Could not obtain an FCM registration token.');
-   const idToken = await currentUser.getIdToken();
+   const idToken = await currentUser.getIdToken(true);
    const response = await fetch('/api/register-push', {method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+idToken},body:JSON.stringify({token:fcmToken})});
    const result = await response.json().catch(()=>({}));
    if (!response.ok) throw new Error(result.error || 'Could not save this device for notifications.');
@@ -3365,7 +3367,44 @@ function startBorrowerListeners(user){
  stopBorrowerShares=onSnapshot(query(borrowerSharesRef,where('ownerUid','==',user.uid)),snap=>{borrowerShares=snap.docs.map(d=>({id:d.id,...d.data(),createdAtText:borrowerTime(d.data().createdAt)}));publishBorrowerState();if(['Borrower Portal','Borrower Messages'].includes(document.getElementById('crumbPage')?.textContent))render();},e=>status('Borrower links unavailable: '+e.message,true));
  stopBorrowerRequests=onSnapshot(query(borrowerRequestsRef,where('ownerUid','==',user.uid)),snap=>{borrowerRequests=snap.docs.map(d=>({id:d.id,...d.data(),createdAtText:borrowerTime(d.data().createdAt)})).sort((a,b)=>(a.status==='pending'?-1:0)-(b.status==='pending'?-1:0)||String(b.date||'').localeCompare(String(a.date||'')));publishBorrowerState();if(document.getElementById('crumbPage')?.textContent==='Borrower Portal')render();},e=>status('Payment request notifications unavailable: '+e.message,true));
 }
+// Two-way attendance sync between the owner app and active employee links.
+const PAYROLL_SYNC_KEY='fm-payroll-sync-v1';
+let payrollShareDocs=[],stopPayrollShares=null,payrollSyncTimer=null;
+const cleanDays=a=>Object.fromEntries(Object.entries(a||{}).filter(([,v])=>['present','absent','off'].includes(v)));
+function reconcilePayrollShares(){
+ const appApi=window.fmApp;if(!currentUser||!appApi?.getState||!payrollShareDocs.length)return 0;
+ const next=appApi.getState();let base={};try{base=JSON.parse(localStorage.getItem(PAYROLL_SYNC_KEY))||{}}catch(e){}
+ const remember=(id,days)=>{let m={};try{m=JSON.parse(localStorage.getItem(PAYROLL_SYNC_KEY))||{}}catch(e){}m[id]=days;try{localStorage.setItem(PAYROLL_SYNC_KEY,JSON.stringify(m))}catch(e){}};
+ let changed=0;
+ for(const share of payrollShareDocs){
+  const rec=next.payroll?.[share.month],emp=rec?.employees?.find(e=>e.id===share.employeeId);if(!emp)continue;
+  const local=cleanDays(emp.attendance),remote=cleanDays(share.attendance),seen=base[share.id],merged={},updates={};let localChanged=false;
+  for(const day of new Set([...Object.keys(local),...Object.keys(remote),...Object.keys(seen||{})])){
+   const l=local[day]||'',r=remote[day]||'';let value=l;
+   if(l!==r){
+    // Take the employee's value when the owner has not touched this day since the last sync; otherwise the owner wins.
+    const takeRemote=seen?l===(seen[day]||''):!l;
+    if(takeRemote){value=r;localChanged=true;}else updates['attendance.'+day]=l||deleteField();
+   }
+   if(value)merged[day]=value;
+  }
+  if(localChanged){emp.attendance={...merged};changed++;}
+  const rate=Math.max(0,Number(emp.dailyRate)||0),override=emp.salaryOverride===''||emp.salaryOverride==null?'':Math.max(0,Number(emp.salaryOverride)||0);
+  const meta={employeeName:String(emp.name||'Employee').slice(0,80),periodStart:String(rec.periodStart||''),periodEnd:String(rec.periodEnd||''),currency:String(rec.currency||'THB'),dailyRate:rate,salaryOverride:override,salary:override!==''?override:Object.values(merged).filter(v=>v==='present').length*rate};
+  for(const [k,v] of Object.entries(meta))if(share[k]!==v)updates[k]=v;
+  if(Object.keys(updates).length)updateDoc(doc(db,'payrollShares',share.id),{...updates,updatedAt:serverTimestamp()}).then(()=>remember(share.id,merged)).catch(e=>console.warn('Payroll link sync failed:',e?.code||e?.message));
+  else remember(share.id,merged);
+ }
+ if(changed)appApi.replaceState(next);
+ return changed;
+}
+function startPayrollSync(user){
+ if(stopPayrollShares){stopPayrollShares();stopPayrollShares=null;}payrollShareDocs=[];
+ if(!user)return;
+ stopPayrollShares=onSnapshot(query(collection(db,'payrollShares'),where('ownerUid','==',user.uid),where('active','==',true)),snap=>{payrollShareDocs=snap.docs.map(d=>({id:d.id,...d.data()}));window.fmPayrollShare.schedule();},e=>console.warn('Payroll links unavailable:',e?.code||e?.message));
+}
 window.fmPayrollShare={
+ schedule(){clearTimeout(payrollSyncTimer);payrollSyncTimer=setTimeout(reconcilePayrollShares,800);},
  get ready(){return !!currentUser&&isOwnerUser(currentUser);},
  async create(employee,monthRecord){
   if(!currentUser||!isOwnerUser(currentUser))throw new Error('Owner login required.');
@@ -3381,12 +3420,7 @@ window.fmPayrollShare={
  },
  async syncAttendance(){
   if(!currentUser||!isOwnerUser(currentUser))throw new Error('Owner login required.');
-  const snap=await getDocs(query(collection(db,'payrollShares'),where('ownerUid','==',currentUser.uid),where('active','==',true)));
-  const appApi=window.fmApp;if(!appApi||typeof appApi.getState!=='function'||typeof appApi.replaceState!=='function')throw new Error('Payroll data is not ready.');
-  const next=appApi.getState();let changed=0;
-  snap.docs.forEach(d=>{const share=d.data();const rec=next.payroll?.[share.month];const emp=rec?.employees?.find(e=>e.id===share.employeeId);if(!emp||!share.attendance||typeof share.attendance!=='object')return;const a=share.attendance;if(JSON.stringify(emp.attendance||{})!==JSON.stringify(a)){emp.attendance={...a};changed++;}});
-  if(changed){appApi.replaceState(next);if(appApi.render)appApi.render();}
-  return changed;
+  return reconcilePayrollShares();
  },
  async list(){
   if(!currentUser||!isOwnerUser(currentUser))throw new Error('Owner login required.');
@@ -3483,6 +3517,7 @@ onAuthStateChanged(auth, user => {
   localDirty=false;
   startCloudListener(user);
   startBorrowerListeners(isOwnerUser(user)?user:null);
+  startPayrollSync(isOwnerUser(user)?user:null);
   if(user && isOwnerUser(user)) status('Signed in as Owner '+user.email+'. Connecting private cloud sync…'+(authPersistenceReady?'':' Persistent login is blocked by this browser; avoid closing this browser tab.'));
    else if(user) status('Signed in as '+user.email+', but this is not the Owner Gmail. Owner finance data is hidden and unchanged.',true);
   else status('Not signed in. Create an account or sign in to enable cloud sync.'+(authPersistenceReady?'':' Persistent login is blocked by this browser. Open the site in Chrome and allow site storage.'));
